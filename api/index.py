@@ -64,9 +64,20 @@ def subscribe():
         users[user_id]["sub_expiry"] = (datetime.now() + timedelta(days=days)).isoformat()
     return jsonify({"status": "subscribed", "plan": plan})
 
-# Vercel के लिए जरूरी
-def handler(request):
-    return app(request.environ, start_response=lambda *args: None)
+# Root route - Vercel पर Not Found न आए इसलिए
+@app.route('/')
+def home():
+    return jsonify({
+        "message": "✅ Jarvis Backend is Running on Vercel!",
+        "status": "active",
+        "note": "Use /api/key to get Groq key",
+        "endpoints": {
+            "get_key": "/api/key",
+            "register": "/api/register (POST)",
+            "status": "/api/status/YOUR_USER_ID",
+            "subscribe": "/api/subscribe (POST)"
+        }
+    })
 
 if __name__ == '__main__':
     app.run()
