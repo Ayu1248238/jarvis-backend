@@ -7,10 +7,10 @@ app = Flask(__name__)
 # In-memory store (use Vercel KV or Upstash in production for persistence)
 users = {}
 
-GROQ_KEYS = [
-    "gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx",   # ← अपनी असली Groq keys यहाँ डालो
-    "gsk_yyyyyyyyyyyyyyyyyyyyyyyyyyyy"
-]
+# ✅ Keys environment variables se aayengi (GitHub mein mat daalna!)
+GROQ_KEYS = [k.strip() for k in os.environ.get("GROQ_KEYS", "").split(",") if k.strip()]
+TAVILY_KEY = os.environ.get("TAVILY_KEY", "").strip()
+
 current_key_index = 0
 
 @app.route('/api/register', methods=['POST'])
@@ -46,11 +46,14 @@ def get_status(user_id):
 @app.route('/api/key', methods=['GET'])
 def get_key():
     global current_key_index
+    if not GROQ_KEYS:
+        return jsonify({"error": "No Groq keys configured"}), 500
+    
     key = GROQ_KEYS[current_key_index % len(GROQ_KEYS)]
     current_key_index += 1
     return jsonify({
         "groq_key": key,
-        "tavily_key": ""   # अगर Tavily यूज करते हो तो यहाँ डालो
+        "tavily_key": TAVILY_KEY
     })
 
 @app.route('/api/subscribe', methods=['POST'])
